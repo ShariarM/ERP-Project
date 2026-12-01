@@ -1,5 +1,7 @@
 import pool from '../config/db.js';
-import { notifyUser, notifyUsersByRole } from '../services/notification.service.js';
+import { validateTransition, httpError, logTransition } from '../services/workflow.service.js';
+import { addActivity } from '../services/chatter.service.js';
+import { notifyUser, notifyUsersByRole, getPendingLeaveSummary } from '../services/notification.service.js';
 
 const TYPES = ['Sick', 'Vacation', 'Personal', 'Other'];
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -17,19 +19,28 @@ export async function applyLeave(req, res) {
     if (end < start) return res.status(400).json({ error: 'End date cannot be before the start date' });
     if (reason.length > 255) return res.status(400).json({ error: 'Reason is too long (max 255 characters)' });
 
-    await pool.query(
+    const [created] = await pool.query(
       'INSERT INTO leave_requests (user_id, type, start_date, end_date, reason) VALUES (?, ?, ?, ?, ?)',
       [req.user.id, type, start, end, reason]
     );
-
     try {
+      await addActivity(pool, {
+        entityType: 'leave', entityId: created.insertId, actor: req.user,
+        message: `Leave request submitted: ${type}, ${start} to ${end}`
+      });
+    } catch (timelineError) {
+      console.error('Leave timeline entry failed:', timelineError);
+    }
+    try {
+      // Remind the admins how much is waiting, not only about this one request
+      const pending = await getPendingLeaveSummary(0);
       await notifyUsersByRole({
         roles: ['admin'],
         excludeUserId: req.user.id,
         eventType: 'leave.submitted',
         title: 'New Leave Application',
-        message: `${req.user.username || 'An employee'} submitted a ${type} leave application.`,
-        link: '/pages/leave/'
+        message: `${req.user.username || 'An employee'} submitted a ${type} leave application. ${pending.count} request${pending.count === 1 ? ' is' : 's are'} waiting for approval.`,
+        link: '/pages/leave/index.html'
       });
     } catch (notificationError) {
       console.error('Leave submission notification failed:', notificationError);
@@ -72,45 +83,32 @@ export async function updateLeaveStatus(req, res) {
   try {
     await connection.beginTransaction();
 
-    const [rows] = await connection.query('SELECT status FROM leave_requests WHERE id = ? FOR UPDATE', [id]);
+    const [rows] = await connection.query('SELECT status, user_id, type FROM leave_requests WHERE id = ? FOR UPDATE', [id]);
     if (!rows.length) throw httpError(404, 'Leave request not found');
     const currentStatus = rows[0].status;
+    const { user_id: applicantId, type: leaveType } = rows[0];
 
     validateTransition('leave', currentStatus, nextStatus, req.user.role);
 
     await connection.query('UPDATE leave_requests SET status = ? WHERE id = ?', [nextStatus, id]);
-    await connection.query(
-      'INSERT INTO workflow_logs (entity_type, entity_id, from_status, to_status, changed_by) VALUES (?, ?, ?, ?, ?)',
-      ['leave', id, currentStatus, nextStatus, req.user.id]
-    );
+    await logTransition(connection, { entityType: 'leave', entityId: id, from: currentStatus, to: nextStatus, user: req.user });
 
-    const [leaveRows] = await pool.query(
-      'SELECT user_id, type FROM leave_requests WHERE id = ?',
-      [req.params.id]
-    );
+    await connection.commit();
 
-    const [result] = await pool.query(
-      'UPDATE leave_requests SET status = ? WHERE id = ?',
-      [status, req.params.id]
-    );
-
-    if (!result.affectedRows) return res.status(404).json({ error: 'Leave request not found' });
-
-    if (leaveRows.length) {
-      try {
-        await notifyUser({
-          userId: leaveRows[0].user_id,
-          eventType: `leave.${status}`,
-          title: `Leave ${status}`,
-          message: `Your ${leaveRows[0].type} leave application has been ${status}.`,
-          link: '/pages/leave/'
-        });
-      } catch (notificationError) {
-        console.error('Leave status notification failed:', notificationError);
-      }
+    // After the commit: a failed notification must never undo the decision
+    try {
+      await notifyUser({
+        userId: applicantId,
+        eventType: `leave.${nextStatus}`,
+        title: `Leave ${nextStatus}`,
+        message: `Your ${leaveType} leave application has been ${nextStatus}.`,
+        link: '/pages/leave/index.html'
+      });
+    } catch (notificationError) {
+      console.error('Leave status notification failed:', notificationError);
     }
 
-    res.json({ message: `Leave ${status}` });
+    res.json({ message: `Leave ${nextStatus}` });
   } catch (err) {
     await connection.rollback();
     if (err.status) return res.status(err.status).json({ error: err.message });
@@ -118,5 +116,15 @@ export async function updateLeaveStatus(req, res) {
     res.status(500).json({ error: 'Server error' });
   } finally {
     connection.release();
+  }
+}
+
+// Admin only (leave.routes.js): how many requests are waiting, and how many are overdue
+export async function getPendingSummary(req, res) {
+  try {
+    res.json(await getPendingLeaveSummary());
+  } catch (err) {
+    console.error('getPendingSummary:', err);
+    res.status(500).json({ error: 'Server error' });
   }
 }

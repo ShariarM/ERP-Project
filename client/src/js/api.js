@@ -63,7 +63,25 @@ export const heartbeat = () => request('/auth/heartbeat', { method: 'POST' });
 export const logoutServer = () => request('/auth/logout', { method: 'POST' });
 export const activeUsers = () => request('/auth/active-users');
 
-// Notifications
+// Sales workflow: draft > confirmed > invoiced > paid
+export const updateSaleStatus = (id, status) => 
+  request(`/sales/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+
+// Notifications (the bell in the sidebar)
 export const listNotifications = () => request('/notifications');
 export const markNotificationRead = (id) =>
   request(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' });
+
+
+// Chatter: comments + workflow activity on a record. entityType: 'customer' | 'sales' | 'leave'
+export const listChatter = (entityType, entityId) =>
+  request(`/chatter/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}`);
+export const addChatterComment = (entityType, entityId, message) =>
+  request(`/chatter/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}`,
+    { method: 'POST', body: JSON.stringify({ message }) });
+
+// Alerts + digest
+export const getDigest = () => request('/notifications/digest');                              // admin
+export const runDigest = () => request('/notifications/digest/run', { method: 'POST' });      // admin
+export const getPendingLeaveSummary = () => request('/leave/pending-summary');                // admin
+export const getPendingSalesSummary = () => request('/sales/pending-summary');

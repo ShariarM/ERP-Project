@@ -1,5 +1,6 @@
 import { guard, renderTopbar } from './guard.js';
 import { request as apiRequest } from './api.js';
+import { timeAgo } from './util.js';
 
 const currentUser = guard(['admin', 'accounting', 'sales']);
 if (currentUser) renderTopbar(currentUser);
@@ -52,7 +53,7 @@ function renderProducts() {
       <td>${escapeHTML(p.sku)}</td>
       <td><strong>${qty.toLocaleString()} ${escapeHTML(p.unit)}</strong></td>
       <td>${reorder.toLocaleString()} ${escapeHTML(p.unit)}</td>
-      <td>${status}</td>
+      <td>${status}${qty <= reorder && p.low_stock_alerted_at ? `<div class="muted">Alert sent ${escapeHTML(timeAgo(p.low_stock_alerted_at))}</div>` : ''}</td>
     </tr>`;
   }).join('') : '<tr><td colspan="5" class="empty">No products found. Add your first product.</td></tr>';
 }
@@ -64,6 +65,7 @@ function renderAlerts() {
       <strong>${escapeHTML(p.name)}</strong>
       <span>SKU: ${escapeHTML(p.sku)} · Available: ${Number(p.stock_quantity)} ${escapeHTML(p.unit)}</span>
       <span>Reorder level: ${Number(p.reorder_level)} ${escapeHTML(p.unit)}</span>
+      <span>${p.low_stock_alerted_at ? `🔔 Alert sent ${escapeHTML(timeAgo(p.low_stock_alerted_at))}` : 'No alert sent yet'}</span>
     </div>
   `).join('') : '<div class="empty">✓ All products are above their reorder levels.</div>';
 }
@@ -152,10 +154,12 @@ $('movementForm').addEventListener('submit', async (event) => {
   const payload = Object.fromEntries(form.entries());
 
   try {
-    await request('/movements', { method: 'POST', body: JSON.stringify(payload) });
+    const result = await request('/movements', { method: 'POST', body: JSON.stringify(payload) });
     event.currentTarget.reset();
     $('movementDialog').close();
-    showNotice('Stock movement saved successfully.');
+    showNotice(result.low_stock_alert
+      ? '⚠ Stock movement saved. Stock is at or below the reorder level, so a low-stock alert was sent.'
+      : 'Stock movement saved successfully.', result.low_stock_alert ? 'error' : 'success');
     await loadDashboard();
   } catch (error) {
     showNotice(error.message, 'error');

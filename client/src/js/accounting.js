@@ -1,11 +1,13 @@
 import { guard, renderTopbar } from './guard.js';
 import { listSales, createSale, salesSummary, listCustomers, updateSaleStatus } from './api.js';
 import { esc, money } from './util.js';
+import { initChatter, openChatter } from './chatter.js';
 
 const user = guard(['admin', 'accounting', 'sales']);
 
 if (user) {
   renderTopbar(user);
+  initChatter(user);
 
   const tbody = document.getElementById('tbody');
   const errEl = document.getElementById('err');
@@ -18,26 +20,28 @@ if (user) {
     const role = user.role;
 
     if (status === 'draft' && (role === 'admin' || role === 'sales')) {
-      return `<button data-id="${id}" data-next="confirmed" class="bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700">Confirm Order</button>`;
+      return `<button data-id="${id}" data-next="confirmed" class="btn-primary btn-sm">Confirm order</button>`;
     }
     if (status === 'confirmed' && (role === 'admin' || role === 'accounting')) {
-      return `<button data-id="${id}" data-next="invoiced" class="bg-purple-600 text-white px-2 py-1 rounded text-xs hover:bg-purple-700">Generate Invoice</button>`;
+      return `<button data-id="${id}" data-next="invoiced" class="btn btn-sm bg-violet-600 text-white hover:bg-violet-700">Generate invoice</button>`;
     }
     if (status === 'invoiced' && (role === 'admin' || role === 'accounting')) {
-      return `<button data-id="${id}" data-next="paid" class="bg-green-600 text-white px-2 py-1 rounded text-xs hover:bg-green-700">Mark Paid</button>`;
+      return `<button data-id="${id}" data-next="paid" class="btn-success btn-sm">Mark paid</button>`;
     }
-    return '—'; // No action available
+    return status === 'paid'
+      ? '<span class="text-xs font-semibold text-emerald-600">✓ Complete</span>'
+      : '<span class="text-xs text-ink-muted">—</span>'; // No action available
   }
 
   // Helper for status badge colors
   function getStatusBadge(status) {
     const colors = {
-      draft: 'bg-slate-200 text-slate-700',
-      confirmed: 'bg-blue-100 text-blue-700',
-      invoiced: 'bg-purple-100 text-purple-700',
-      paid: 'bg-green-100 text-green-700'
+      draft: 'b-slate',
+      confirmed: 'b-indigo',
+      invoiced: 'b-violet',
+      paid: 'b-emerald'
     };
-    return `<span class="px-2 py-1 rounded text-xs font-bold uppercase ${colors[status] || ''}">${esc(status)}</span>`;
+    return `<span class="${colors[status] || 'b-slate'} badge-dot">${esc(status)}</span>`;
   }
 
   async function refresh() {
@@ -47,21 +51,28 @@ if (user) {
       document.getElementById('count').textContent = summary.total_count;
       document.getElementById('avg').textContent   = money(summary.avg_amount);
 
-      tbody.innerHTML = sales.map(s => `
-        <tr class="border-t hover:bg-slate-50">
-          <td class="p-2">${s.id}</td>
-          <td class="p-2">${esc(s.sale_date || '—')}</td>
-          <td class="p-2">${esc(s.customer_name || '—')}</td>
-          <td class="p-2">${esc(s.description)}</td>
-          <td class="p-2 text-right">${money(s.amount)}</td>
-          <td class="p-2">${getStatusBadge(s.status)}</td>
-          <td class="p-2">${getActionButton(s)}</td>
-        </tr>`).join('');
+      tbody.innerHTML = sales.length ? sales.map(s => `
+        <tr>
+          <td class="text-ink-muted">#${s.id}</td>
+          <td class="whitespace-nowrap text-ink-soft">${esc(s.sale_date || '—')}</td>
+          <td class="font-semibold">${esc(s.customer_name || '—')}</td>
+          <td class="wrap text-ink-soft">${esc(s.description || '—')}</td>
+          <td class="num font-bold">${money(s.amount)}</td>
+          <td>${getStatusBadge(s.status)}</td>
+          <td>${getActionButton(s)}</td>
+          <td><button data-chat="${s.id}" class="link-edit">💬 Open</button></td>
+        </tr>`).join('')
+        : '<tr><td colspan="8" class="empty">💸 No sales yet. Record your first sale above.</td></tr>';
     } catch (err) { errEl.textContent = err.message; }
   }
 
   // Handle action button clicks
   tbody.addEventListener('click', async (e) => {
+    const chatBtn = e.target.closest('[data-chat]');
+    if (chatBtn) {
+      openChatter({ entityType: 'sales', entityId: Number(chatBtn.dataset.chat), title: `Sale #${chatBtn.dataset.chat}` });
+      return;
+    }
     const btn = e.target.closest('button');
     if (!btn || !btn.dataset.id) return;
     

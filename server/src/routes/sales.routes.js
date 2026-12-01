@@ -10,6 +10,7 @@ router.use(verifyToken);
 const salesTeam = requireRole('admin', 'accounting', 'sales');
 router.get('/', salesTeam, s.list);
 router.get('/summary', salesTeam, s.summary);
+router.get('/pending-summary', salesTeam, s.pendingSummary);
 router.post('/', salesTeam, s.create);
 router.patch('/:id/status', salesTeam, s.updateStatus);
 

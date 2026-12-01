@@ -1,32 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ERP Login</title>
+  <title>Sign in · Nexus ERP</title>
   <link rel="stylesheet" href="/src/css/main.css" />
 </head>
+<body>
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <div class="flex items-center gap-3">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-white/20 ring-1 ring-white/30 backdrop-blur">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3L18.7 8 12 11.7 5.3 8 12 4.3Z"/></svg>
+        </div>
+        <span class="text-lg font-extrabold tracking-tight">ERP</span>
+      </div>
 
-<body class="min-h-screen flex items-center justify-center bg-slate-100">
-  <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm">
-    <h1 class="text-2xl font-bold mb-6 text-center text-slate-800">ERP Login</h1>
-    <form id="loginForm" class="space-y-4">
-      <input id="email" type="email" placeholder="Email" required autocomplete="username"
-        class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      <input id="password" type="password" placeholder="Password" required autocomplete="current-password"
-        class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 font-medium">
-        Sign In
-      </button>
-      <!-- Add this right below the submit button inside the form -->
-      <p class="text-center text-sm text-slate-600 mt-4">
-        Don't have an account? <a href="/pages/signup/signup.html" class="text-blue-600 hover:underline">Sign up</a>
-      </p>
-      <p id="error" class="text-red-600 text-sm hidden text-center"></p>
-    </form>
+      <div class="relative z-10 max-w-lg">
+        <h2 class="text-[2.6rem] font-extrabold leading-[1.1] tracking-tight">Your whole business,<br/>in one friendly place.</h2>
+        <p class="mt-4 text-base text-white/80">Customers, sales, inventory, attendance and leave — all connected, so your team spends less time on admin and more time on what matters.</p>
+
+        <div class="mt-10 grid max-w-md grid-cols-2 gap-3">
+          <div class="rounded-2xl p-4 ring-1 ring-white/20 backdrop-blur" style="background:rgba(255,255,255,.12)">
+            <div class="text-xs font-semibold text-white/70">Sales this month</div>
+            <div class="mt-1 text-2xl font-extrabold">+24%</div>
+            <div class="mt-3 flex h-8 items-end gap-1">
+              <span class="w-full rounded bg-white/40" style="height:35%"></span><span class="w-full rounded bg-white/40" style="height:55%"></span>
+              <span class="w-full rounded bg-white/40" style="height:45%"></span><span class="w-full rounded bg-white/60" style="height:70%"></span>
+              <span class="w-full rounded bg-white/60" style="height:60%"></span><span class="w-full rounded bg-white" style="height:95%"></span>
+            </div>
+          </div>
+          <div class="rounded-2xl p-4 ring-1 ring-white/20 backdrop-blur" style="background:rgba(255,255,255,.12)">
+            <div class="text-xs font-semibold text-white/70">Team online</div>
+            <div class="mt-1 text-2xl font-extrabold">12 / 15</div>
+            <div class="mt-3 flex -space-x-2">
+              <span class="grid h-8 w-8 place-items-center rounded-full bg-amber-300 text-[11px] font-bold text-amber-900 ring-2 ring-violet-600">SA</span>
+              <span class="grid h-8 w-8 place-items-center rounded-full bg-emerald-300 text-[11px] font-bold text-emerald-900 ring-2 ring-violet-600">RK</span>
+              <span class="grid h-8 w-8 place-items-center rounded-full bg-sky-300 text-[11px] font-bold text-sky-900 ring-2 ring-violet-600">MT</span>
+              <span class="grid h-8 w-8 place-items-center rounded-full bg-pink-300 text-[11px] font-bold text-pink-900 ring-2 ring-violet-600">+9</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs font-semibold text-white/85">
+        <span class="rounded-full px-3 py-1.5 ring-1 ring-white/25" style="background:rgba(255,255,255,.1)">🔐 Secure Firebase login</span>
+        <span class="rounded-full px-3 py-1.5 ring-1 ring-white/25" style="background:rgba(255,255,255,.1)">🔔 Real-time notifications</span>
+        <span class="rounded-full px-3 py-1.5 ring-1 ring-white/25" style="background:rgba(255,255,255,.1)">👥 Role-based access</span>
+      </div>
+      <div class="pointer-events-none absolute -right-24 top-1/3 h-72 w-72 rounded-full border border-white/15"></div>
+      <div class="pointer-events-none absolute -right-10 top-[42%] h-40 w-40 rounded-full border border-white/15"></div>
+    </section>
+
+    <section class="flex items-center justify-center px-6 py-12 sm:px-10">
+      <div class="auth-card rise">
+        <div class="mb-10 flex items-center gap-2.5 lg:hidden">
+          <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 text-white">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3L18.7 8 12 11.7 5.3 8 12 4.3Z"/></svg>
+          </div>
+          <span class="text-lg font-extrabold">Nexus ERP</span>
+        </div>
+        <p class="eyebrow">👋 Welcome back</p>
+        <h1 class="mt-3 text-3xl font-extrabold">Sign in to your workspace</h1>
+        <p class="mt-2 text-sm text-ink-soft">Good to see you again. Enter your details to pick up where you left off.</p>
+
+        <form id="loginForm" class="mt-8 space-y-5">
+          <div class="field">
+            <label for="email">Work email</label>
+            <input id="email" type="email" placeholder="you@company.com" required autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <p id="error" class="hidden rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-rose-100"></p>
+          <button type="submit" class="btn-primary w-full !py-3 text-[15px]">
+            Sign in
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <p class="mt-8 text-center text-sm text-ink-soft">
+          New to the team? <a href="/pages/signup/signup.html" class="font-semibold text-brand-600 hover:text-brand-700">Create an account</a>
+        </p>
+      </div>
+    </section>
   </div>
   <script type="module" src="/src/js/login.js"></script>
 </body>
-
 </html>

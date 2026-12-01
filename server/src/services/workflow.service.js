@@ -1,3 +1,5 @@
+import { addActivity } from './chatter.service.js';
+
 // Which status changes are allowed, and which roles may make them.
 const WORKFLOW_RULES = {
   sales: {
@@ -33,4 +35,17 @@ export function validateTransition(entityType, currentStatus, nextStatus, userRo
     throw httpError(403, `Permission denied. Role '${userRole}' cannot change status to '${nextStatus}'`);
   }
   return true;
+}
+
+// Records one status change. Call it INSIDE the controller's transaction (pass the connection),
+// so the status, the workflow log and the timeline entry are saved together or not at all.
+export async function logTransition(db, { entityType, entityId, from, to, user }) {
+  await db.query(
+    'INSERT INTO workflow_logs (entity_type, entity_id, from_status, to_status, changed_by) VALUES (?, ?, ?, ?, ?)',
+    [entityType, entityId, from, to, user.id]
+  );
+  await addActivity(db, {
+    entityType, entityId, actor: user,
+    message: `Status changed from ${from} to ${to}`
+  });
 }

@@ -18,7 +18,7 @@ if (missing.length) {
   const msg = `Firebase is not configured. Add VITE_FIREBASE_* values to .env, then restart "npm run dev". Missing: ${missing.join(', ')}`;
   const bar = document.createElement('div');
   bar.textContent = msg;
-  bar.className = 'fixed top-0 inset-x-0 bg-red-600 text-white text-sm text-center p-3 z-50';
+  bar.className = 'fixed top-0 inset-x-0 z-[60] bg-rose-600 p-3 text-center text-sm font-medium text-white';
   document.body.prepend(bar);
   throw new Error(msg);
 }

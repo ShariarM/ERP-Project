@@ -4,28 +4,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marketing Dashboard</title>
+  <title>Marketing · Nexus ERP</title>
   <link rel="stylesheet" href="/src/css/main.css" />
 </head>
 
-<body class="min-h-screen bg-slate-100">
+<body>
   <div id="topbar"></div>
-  <!-- ml-64 keeps the content to the right of the fixed sidebar -->
-  <main class="ml-64 p-8 min-h-screen bg-slate-100">
-    <div class="p-6 max-w-5xl mx-auto">
-      <h1 class="text-2xl font-bold mb-4 text-slate-800">Marketing Dashboard</h1>
+  <main class="app-main">
+    <div class="app-inner">
+      <header class="page-header rise">
+        <div>
+          <p class="eyebrow">Growth</p>
+          <h1 class="page-title">Marketing</h1>
+          <p class="page-sub">Get to know your customers and plan your next outreach.</p>
+        </div>
+      </header>
 
-      <div class="bg-white p-6 rounded-lg shadow mb-6">
-        <h2 class="font-semibold text-lg text-slate-700 mb-2">Campaign Management</h2>
-        <p class="text-slate-500 mb-4">Use this page to manage marketing campaigns and view customer outreach lists.</p>
-        <button class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Create New Campaign</button>
-      </div>
+      <section class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div class="stat rise flex flex-col justify-between !p-7" style="background:linear-gradient(135deg,#fff 0%,#f5f3ff 100%)">
+          <div>
+            <div class="stat-icon tone-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="stat-label">Customer base</div>
+            <p class="mt-1 text-5xl font-extrabold tracking-tight text-ink" id="customerCount">0</p>
+            <p class="mt-2 text-sm text-ink-soft">Customers available for marketing outreach.</p>
+          </div>
+        </div>
 
-      <div class="bg-white p-6 rounded-lg shadow">
-        <h2 class="font-semibold text-lg text-slate-700 mb-2">Customer Base</h2>
-        <p class="text-4xl font-bold text-slate-800" id="customerCount">0</p>
-        <p class="text-sm text-slate-500">Total customers available for marketing outreach.</p>
-      </div>
+        <div class="panel rise relative overflow-hidden !p-7">
+          <span class="b-amber absolute right-6 top-6">Coming soon</span>
+          <div class="stat-icon tone-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div>
+          <h2 class="text-lg font-bold">Campaign management</h2>
+          <p class="mt-1 max-w-md text-sm text-ink-soft">Plan campaigns and build outreach lists from your customer base. This tool is on the roadmap.</p>
+          <button class="btn-primary mt-5" disabled title="Coming soon">Create new campaign</button>
+        </div>
+      </section>
+
+      <section class="panel rise mt-6">
+        <div class="panel-head">
+          <div><h2 class="section-title">Outreach list</h2><p class="section-sub">Read-only customer contact details</p></div>
+          <label class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="outreachSearch" class="search" placeholder="Search customers…" />
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Address</th></tr></thead>
+            <tbody id="outreachRows"><tr><td colspan="4" class="empty">Loading customers…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </main>
   <script type="module" src="/src/js/marketing.js"></script>

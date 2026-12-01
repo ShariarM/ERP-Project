@@ -48,12 +48,15 @@ export async function syncUser(req, res) {
       const username = i === 1 ? base : `${base}-${i}`;
       try {
         const [result] = await pool.query(
-          'INSERT INTO users (firebase_uid, username, password, role) VALUES (?, ?, NULL, ?)',
-          [uid, username, role]);
+          'INSERT INTO users (firebase_uid, username, email, password, role) VALUES (?, ?, ?, NULL, ?)',
+          [uid, username, email.toLowerCase(), role]);
         await markOnline(result.insertId);
         return res.status(201).json({ id: result.insertId, username, role });
       } catch (err) {
         if (err.code !== 'ER_DUP_ENTRY') throw err;
+        if (String(err.sqlMessage).includes('uq_users_email')) {
+          return res.status(409).json({ error: 'A user with this email already exists in the system' });
+        }
         // Same Firebase account inserted by a parallel request? Return that row.
         const [again] = await pool.query('SELECT id, username, role FROM users WHERE firebase_uid = ?', [uid]);
         if (again.length) return res.json(again[0]);

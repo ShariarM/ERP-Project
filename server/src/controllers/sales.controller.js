@@ -1,5 +1,7 @@
 import pool from '../config/db.js';
-import { notifyUsersByRole } from '../services/notification.service.js';
+import { validateTransition, httpError, logTransition } from '../services/workflow.service.js';
+import { addActivity } from '../services/chatter.service.js';
+import { notifyUsersByRole, getPendingSalesSummary } from '../services/notification.service.js';
 
 // Today's date in Dhaka (UTC+6), the same clock the attendance page uses
 const today = () => new Date(Date.now() + 6 * 3600 * 1000).toISOString().slice(0, 10);
@@ -38,24 +40,32 @@ export async function create(req, res) {
     // New sales start as 'draft' (default in the database)
     const [result] = await pool.query(
       'INSERT INTO sales (customer_id, amount, description, sale_date) VALUES (?, ?, ?, ?)',
-      [customer_id || null, Number(amount), description || null, sale_date || today()]
-    );
-    const [rows] = await pool.query('SELECT * FROM sales WHERE id = ?', [result.insertId]);
-
+      [customer_id || null, amount, text, sale_date || today()]);
+    const [rows] = await pool.query(
+      `SELECT ${COLUMNS} FROM sales s LEFT JOIN customers c ON c.id = s.customer_id WHERE s.id = ?`,
+      [result.insertId]);
+    try {
+      await addActivity(pool, {
+        entityType: 'sales', entityId: result.insertId, actor: req.user,
+        message: `Sale created for ${amount.toFixed(2)}`
+      });
+    } catch (timelineError) {
+      console.error('Sales timeline entry failed:', timelineError);
+    }
     try {
       await notifyUsersByRole({
         roles: ['admin', 'accounting'],
         excludeUserId: req.user.id,
         eventType: 'sales.created',
         title: 'New Sale Recorded',
-        message: `Sale #${result.insertId} was recorded for ${Number(amount).toFixed(2)}.`,
-        link: '/pages/accounting/'
+        message: `Sale #${result.insertId} was recorded for ${amount.toFixed(2)}.`,
+        link: '/pages/accounting/index.html'
       });
     } catch (notificationError) {
       console.error('Sales notification failed:', notificationError);
     }
 
-    res.status(201).json(rows[0]);
+    res.status(201).json({ ...rows[0], amount: Number(rows[0].amount) });
   } catch (err) {
     console.error('sales create:', err);
     res.status(500).json({ error: 'Failed to create sale' });
@@ -94,11 +104,26 @@ export async function updateStatus(req, res) {
     validateTransition('sales', currentStatus, nextStatus, req.user.role);
 
     await connection.query('UPDATE sales SET status = ? WHERE id = ?', [nextStatus, id]);
-    await connection.query(
-      'INSERT INTO workflow_logs (entity_type, entity_id, from_status, to_status, changed_by) VALUES (?, ?, ?, ?, ?)',
-      ['sales', id, currentStatus, nextStatus, req.user.id]);
+    await logTransition(connection, { entityType: 'sales', entityId: id, from: currentStatus, to: nextStatus, user: req.user });
 
     await connection.commit();
+
+    // A confirmed order is now waiting for an invoice: remind accounting and the admins
+    if (nextStatus === 'confirmed') {
+      try {
+        await notifyUsersByRole({
+          roles: ['admin', 'accounting'],
+          excludeUserId: req.user.id,
+          eventType: 'sales.awaiting_invoice',
+          title: 'Order Waiting for Invoice',
+          message: `Sale #${id} was confirmed and is waiting for an invoice.`,
+          link: '/pages/accounting/index.html'
+        });
+      } catch (notificationError) {
+        console.error('Sales reminder failed:', notificationError);
+      }
+    }
+
     res.json({ message: `Sale marked as ${nextStatus}`, status: nextStatus });
   } catch (err) {
     await connection.rollback();
@@ -107,5 +132,15 @@ export async function updateStatus(req, res) {
     res.status(500).json({ error: 'Could not update the sale' });
   } finally {
     connection.release();
+  }
+}
+
+// Orders waiting for the next step: drafts to confirm, confirmed orders to invoice
+export async function pendingSummary(req, res) {
+  try {
+    res.json(await getPendingSalesSummary());
+  } catch (err) {
+    console.error('sales pendingSummary:', err);
+    res.status(500).json({ error: 'Failed' });
   }
 }
