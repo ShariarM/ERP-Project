@@ -4,54 +4,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard</title>
+  <title>Dashboard · Nexus ERP</title>
   <link rel="stylesheet" href="/src/css/main.css" />
 </head>
 
-<body class="min-h-screen bg-slate-100">
+<body>
   <div id="topbar"></div>
-  <!-- ml-64 keeps the content to the right of the fixed sidebar -->
-  <main class="ml-64 p-8 min-h-screen bg-slate-100">
-    <div class="p-6 max-w-6xl mx-auto">
-      <h1 class="text-2xl font-bold mb-6 text-slate-800">Admin Dashboard</h1>
-      <p id="err" class="text-red-600 mb-4"></p>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-lg shadow">
-          <div class="text-sm text-slate-500">Total Sales</div>
-          <div id="totalSales" class="text-2xl font-bold">$0</div>
-        </div>
-        <div class="bg-white p-4 rounded-lg shadow">
-          <div class="text-sm text-slate-500">Sales Count</div>
-          <div id="salesCount" class="text-2xl font-bold">0</div>
-        </div>
-        <div class="bg-white p-4 rounded-lg shadow">
-          <div class="text-sm text-slate-500">Avg Sale</div>
-          <div id="avgSale" class="text-2xl font-bold">$0</div>
-        </div>
-        <div class="bg-white p-4 rounded-lg shadow">
-          <div class="text-sm text-slate-500">Customers</div>
-          <div id="customerCount" class="text-2xl font-bold">0</div>
-        </div>
-      </div>
+  <main class="app-main">
+    <div class="app-inner">
 
-      <div class="bg-white rounded-lg shadow mt-6 overflow-hidden">
-        <div class="flex items-center justify-between p-4 border-b">
-          <h2 class="font-semibold text-slate-700">Team Activity</h2>
-          <span id="onlineSummary" class="text-sm text-slate-500">Loading...</span>
+      <!-- Welcome banner -->
+      <section class="rise relative mb-8 overflow-hidden rounded-3xl p-7 text-white shadow-lift sm:p-9"
+        style="background:radial-gradient(600px 300px at 100% 0%, rgba(244,114,182,.45), transparent 60%),linear-gradient(120deg,#4f46e5,#7c3aed)">
+        <div class="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[.16em] text-white/70">Admin dashboard</p>
+            <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl"><span id="greet">Hello</span> 👋</h1>
+            <p class="mt-2 max-w-lg text-sm text-white/80">Here's a friendly snapshot of how the business is doing today.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/pages/accounting/index.html" class="btn bg-white text-brand-700 shadow-soft hover:bg-brand-50">Record a sale</a>
+            <a href="/pages/customers/index.html" class="btn bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25">Add customer</a>
+          </div>
         </div>
-        <p id="activeErr" class="text-red-600 text-sm px-4 pt-3 empty:hidden"></p>
-        <table class="w-full text-sm">
-          <thead class="bg-slate-200 text-slate-700">
-            <tr>
-              <th class="text-left p-3">User</th>
-              <th class="text-left p-3">Department</th>
-              <th class="text-left p-3">Status</th>
-              <th class="text-left p-3">Last seen</th>
-            </tr>
-          </thead>
-          <tbody id="activeTable"></tbody>
-        </table>
-      </div>
+        <div class="pointer-events-none absolute -bottom-16 right-10 h-48 w-48 rounded-full border border-white/15"></div>
+        <div class="pointer-events-none absolute -bottom-8 right-24 h-28 w-28 rounded-full border border-white/15"></div>
+      </section>
+
+      <p id="err" class="form-error mb-4"></p>
+
+      <!-- Stats -->
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="stat rise">
+          <div class="stat-icon tone-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div class="stat-label">Total sales</div>
+          <div id="totalSales" class="stat-value">$0</div>
+          <div class="stat-note">All recorded sales</div>
+        </div>
+        <div class="stat rise" style="animation-delay:.05s">
+          <div class="stat-icon tone-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div>
+          <div class="stat-label">Sales count</div>
+          <div id="salesCount" class="stat-value">0</div>
+          <div class="stat-note">Transactions so far</div>
+        </div>
+        <div class="stat rise" style="animation-delay:.1s">
+          <div class="stat-icon tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div>
+          <div class="stat-label">Average sale</div>
+          <div id="avgSale" class="stat-value">$0</div>
+          <div class="stat-note">Per transaction</div>
+        </div>
+        <div class="stat rise" style="animation-delay:.15s">
+          <div class="stat-icon tone-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div class="stat-label">Customers</div>
+          <div id="customerCount" class="stat-value">0</div>
+          <div class="stat-note">In your customer base</div>
+        </div>
+      </section>
+
+      <!-- Needs attention: low stock + pending approvals (same data as the daily digest) -->
+      <section class="panel rise mt-6">
+        <div class="panel-head">
+          <div>
+            <h2 class="section-title">Needs attention</h2>
+            <p class="section-sub" id="digestSchedule">Low stock and pending approvals</p>
+          </div>
+          <button type="button" id="digestBtn" class="btn-light btn-sm">Send digest now</button>
+        </div>
+        <p id="digestMsg" class="form-error mb-3"></p>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div class="attention-card">
+            <h3>Low stock</h3>
+            <div id="lowStockCount" class="attention-count">—</div>
+            <ul id="lowStockList" class="attention-list"></ul>
+            <a href="/pages/inventory/index.html" class="link-edit mt-2 inline-block">Open inventory</a>
+          </div>
+          <div class="attention-card">
+            <h3>Pending leave requests</h3>
+            <div id="pendingLeaveCount" class="attention-count">—</div>
+            <ul id="pendingLeaveList" class="attention-list"></ul>
+            <a href="/pages/leave/index.html" class="link-edit mt-2 inline-block">Review requests</a>
+          </div>
+          <div class="attention-card">
+            <h3>Orders waiting</h3>
+            <div id="pendingOrderCount" class="attention-count">—</div>
+            <ul id="pendingOrderList" class="attention-list"></ul>
+            <a href="/pages/accounting/index.html" class="link-edit mt-2 inline-block">Open sales</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <!-- Team activity -->
+        <div class="panel rise">
+          <div class="panel-head">
+            <div>
+              <h2 class="section-title">Team activity</h2>
+              <p class="section-sub">Who's online right now · refreshes every 15 seconds</p>
+            </div>
+            <span id="onlineSummary" class="b-emerald badge-dot normal-case">Loading…</span>
+          </div>
+          <p id="activeErr" class="form-error mb-3"></p>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr><th>Team member</th><th>Department</th><th>Status</th><th>Last seen</th></tr>
+              </thead>
+              <tbody id="activeTable"><tr><td colspan="4" class="empty">Loading team…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Quick links -->
+        <div class="panel rise">
+          <h2 class="section-title">Quick actions</h2>
+          <p class="section-sub mb-5">Jump straight into common tasks</p>
+          <div class="grid grid-cols-2 gap-3">
+            <a href="/pages/inventory/index.html" class="group rounded-2xl border border-slate-200/80 p-4 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
+              <div class="stat-icon tone-sky !mb-3 !h-10 !w-10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
+              <div class="text-sm font-bold">Inventory</div><div class="text-xs text-ink-muted">Check stock levels</div>
+            </a>
+            <a href="/pages/leave/index.html" class="group rounded-2xl border border-slate-200/80 p-4 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
+              <div class="stat-icon tone-rose !mb-3 !h-10 !w-10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+              <div class="text-sm font-bold">Leave requests</div><div class="text-xs text-ink-muted">Approve or reject</div>
+            </a>
+            <a href="/pages/attendance/index.html" class="group rounded-2xl border border-slate-200/80 p-4 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
+              <div class="stat-icon tone-emerald !mb-3 !h-10 !w-10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <div class="text-sm font-bold">Attendance</div><div class="text-xs text-ink-muted">Team summary</div>
+            </a>
+            <a href="/pages/marketing/index.html" class="group rounded-2xl border border-slate-200/80 p-4 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
+              <div class="stat-icon tone-violet !mb-3 !h-10 !w-10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/></svg></div>
+              <div class="text-sm font-bold">Marketing</div><div class="text-xs text-ink-muted">Customer outreach</div>
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
   <script type="module" src="/src/js/admin.js"></script>

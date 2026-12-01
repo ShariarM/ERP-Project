@@ -19,17 +19,19 @@ export function onlineSummary(users) {
 }
 
 export function presenceRows(users) {
+  if (!users.length) return '<tr><td colspan="4" class="empty">No team members yet.</td></tr>';
   return users.map((u) => `
-    <tr class="border-t">
-      <td class="p-3 font-medium">${esc(u.username)}</td>
-      <td class="p-3 capitalize">${esc(u.role)}</td>
-      <td class="p-3">
-        <span class="inline-flex items-center gap-2 px-2 py-1 rounded text-xs font-bold uppercase ${
-          u.online ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}">
-          <span class="w-2 h-2 rounded-full ${u.online ? 'bg-green-500' : 'bg-slate-400'}"></span>
-          ${u.online ? 'Online' : 'Offline'}
-        </span>
+    <tr>
+      <td>
+        <div class="flex items-center gap-3">
+          <div class="avatar !h-8 !w-8 !text-[11px]">${esc(String(u.username || '?').slice(0, 2))}</div>
+          <span class="font-semibold">${esc(u.username)}</span>
+        </div>
       </td>
-      <td class="p-3 text-slate-600">${esc(lastSeenText(u))}</td>
+      <td class="capitalize text-ink-soft">${esc(u.role)}</td>
+      <td>
+        <span class="${u.online ? 'b-emerald' : 'b-slate'} badge-dot">${u.online ? 'Online' : 'Offline'}</span>
+      </td>
+      <td class="text-ink-soft">${esc(lastSeenText(u))}</td>
     </tr>`).join('');
 }

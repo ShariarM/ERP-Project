@@ -17,6 +17,13 @@ function getTransporter() {
   return transporter;
 }
 
+// True when SMTP settings exist. Alerts only ask for email when this is true, so an unconfigured
+// server does not fill email_logs with "failed" rows.
+export function isMailConfigured() {
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+  return Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
+}
+
 export async function sendEmail({ to, subject, text, html }) {
   if (!to || !subject || (!text && !html)) throw new Error('Recipient, subject and email content are required.');
   return getTransporter().sendMail({

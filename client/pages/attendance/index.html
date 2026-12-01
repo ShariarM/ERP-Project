@@ -3,108 +3,93 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Attendance Management | ERP</title>
+<title>Attendance · Nexus ERP</title>
 <link rel="stylesheet" href="/src/css/main.css" />
-<style>
-body{padding-left:256px}
-*{box-sizing:border-box}
-body{margin:0;background:#f4f7fb;color:#172033;font-family:Inter,Segoe UI,Arial,sans-serif}
-main{max-width:1450px;margin:auto;padding:30px}
-h1{font-size:29px;margin:8px 0;font-weight:800;letter-spacing:-.7px}
-h2{font-size:17px;margin:0;font-weight:800}
-.sub{color:#718096;font-size:13px}
-.eyebrow{font-size:11px;color:#64748b;font-weight:800;letter-spacing:1.4px}
-.header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.clock{font-size:13px;color:#64748b;text-align:right}
-.clock strong{display:block;font-size:19px;color:#172033;margin-bottom:4px}
-.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-button{border:0;border-radius:10px;padding:12px 18px;font-weight:750;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.in{background:#059669;color:white}.out{background:#172033;color:white}
-.refresh{background:white;border:1px solid #e2e8f0;color:#334155}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:25px 0}
-.card,.panel{background:white;border:1px solid #e8edf4;border-radius:16px;padding:20px;box-shadow:0 4px 18px #17203308}
-.stat-label{font-size:12px;color:#718096;font-weight:650}
-.value{font-size:28px;font-weight:850;margin-top:12px;letter-spacing:-.8px}
-.note{font-size:11px;color:#94a3b8;margin-top:5px}
-.blue{color:#2563eb}.red{color:#dc2626}.green{color:#059669}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th{text-align:left;color:#94a3b8;font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:12px 9px;border-bottom:1px solid #edf1f6}
-td{padding:13px 9px;border-bottom:1px solid #f0f3f7;font-size:12px}
-.pill{padding:5px 9px;border-radius:20px;background:#dcfce7;color:#15803d;font-size:10px;font-weight:800;white-space:nowrap}
-.pill.late,.pill.half{background:#fee2e2;color:#b91c1c}
-.pill.partial,.pill.progress{background:#fef3c7;color:#92400e}
-.empty{text-align:center;padding:25px;color:#94a3b8}
-.notice{display:none;margin:15px 0;padding:12px 15px;border-radius:9px;font-size:13px}
-.notice.show{display:block}.notice.error{background:#fee2e2;color:#991b1b}.notice.success{background:#dcfce7;color:#166534}
-.footer{text-align:center;color:#94a3b8;font-size:11px;margin:25px}
-@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
-@media(max-width:520px){main{padding:17px}.value{font-size:23px}.card,.panel{padding:15px}}
-</style>
 </head>
 <body>
 <div id="topbar"></div>
-<main>
-  <header class="header">
-    <div>
-      <div class="eyebrow">ERP / HUMAN RESOURCES</div>
-      <h1>Attendance Management</h1>
-      <div class="sub">Track daily attendance, punctuality and employee working hours.</div>
-      <div class="actions">
-        <button class="in" id="clockIn">↗ Clock In</button>
-        <button class="out" id="clockOut">↙ Clock Out</button>
-        <button class="refresh" id="refresh">↻ Refresh</button>
+<main class="app-main">
+  <div class="app-inner">
+    <header class="page-header rise">
+      <div>
+        <p class="eyebrow">Human resources</p>
+        <h1 class="page-title">Attendance</h1>
+        <p class="page-sub">Clock in, clock out and keep an eye on your working hours.</p>
       </div>
-    </div>
-    <div class="clock">
-      <strong id="liveClock">--:--:--</strong>
-      Asia/Dhaka · Bangladesh
-    </div>
-  </header>
+    </header>
 
-  <div class="notice" id="notice"></div>
+    <!-- Time card -->
+    <section class="rise mb-6 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-soft sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
+      <div class="flex items-center gap-5">
+        <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-lift">
+          <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-ink-muted">Current time · Asia/Dhaka</div>
+          <div id="liveClock" class="text-4xl font-extrabold tabular-nums tracking-tight">--:--:--</div>
+          <div class="mt-1 text-xs text-ink-muted">Office starts 9:00 AM · grace period until 9:15 AM</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn-success !px-5 !py-3" id="clockIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Clock in
+        </button>
+        <button class="btn-dark !px-5 !py-3" id="clockOut">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Clock out
+        </button>
+        <button class="btn-light !py-3" id="refresh" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>
+        </button>
+      </div>
+    </section>
 
-  <section class="stats">
-    <div class="card"><div class="stat-label">Attendance Days This Month</div><div class="value blue" id="days">—</div><div class="note">Recorded working days</div></div>
-    <div class="card"><div class="stat-label">Total Working Hours</div><div class="value green" id="hours">—</div><div class="note">Completed working hours</div></div>
-    <div class="card"><div class="stat-label">Late Arrivals</div><div class="value red" id="late">—</div><div class="note">After 9:15 AM</div></div>
-    <div class="card"><div class="stat-label">Full Days</div><div class="value" id="full">—</div><div class="note">8 hours or more</div></div>
-  </section>
+    <div class="notice" id="notice"></div>
 
-  <section class="grid">
-    <div class="panel">
-      <div class="panel-head"><div><h2>My Attendance History</h2><div class="sub">Your latest 30 attendance records</div></div></div>
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="stat rise"><div class="stat-icon tone-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="stat-label">Days this month</div><div class="value" id="days">—</div><div class="note">Recorded working days</div></div>
+      <div class="stat rise" style="animation-delay:.05s"><div class="stat-icon tone-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div class="stat-label">Working hours</div><div class="value text-emerald-600" id="hours">—</div><div class="note">Completed hours</div></div>
+      <div class="stat rise" style="animation-delay:.1s"><div class="stat-icon tone-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></div>
+        <div class="stat-label">Late arrivals</div><div class="value text-rose-600" id="late">—</div><div class="note">After 9:15 AM</div></div>
+      <div class="stat rise" style="animation-delay:.15s"><div class="stat-icon tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 2 3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></div>
+        <div class="stat-label">Full days</div><div class="value" id="full">—</div><div class="note">8 hours or more</div></div>
+    </section>
+
+    <section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div class="panel rise">
+        <div class="panel-head"><div><h2 class="section-title">My attendance history</h2><p class="section-sub">Your latest 30 records</p></div></div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Date</th><th>Clock in</th><th>Clock out</th><th>Hours</th><th>Status</th></tr></thead>
+            <tbody id="myRows"><tr><td colspan="5" class="empty">Loading attendance…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel rise h-fit">
+        <h2 class="section-title">Attendance rules</h2>
+        <p class="section-sub mb-4">Company policy at a glance</p>
+        <ul class="space-y-3">
+          <li class="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><span class="b-indigo normal-case">09:00 AM</span><span class="text-sm text-ink-soft">Office start time</span></li>
+          <li class="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><span class="b-amber normal-case">09:15 AM</span><span class="text-sm text-ink-soft">Grace period ends · late after this</span></li>
+          <li class="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><span class="b-rose normal-case">&lt; 4 hrs</span><span class="text-sm text-ink-soft">Counts as a half day</span></li>
+          <li class="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><span class="b-emerald normal-case">8+ hrs</span><span class="text-sm text-ink-soft">Counts as a full day</span></li>
+        </ul>
+        <p class="mt-4 text-xs leading-relaxed text-ink-muted">Records without a clock-out stay “In Progress” and aren't counted in the monthly total.</p>
+      </div>
+    </section>
+
+    <section class="panel rise mt-6" id="teamPanel" hidden>
+      <div class="panel-head"><div><h2 class="section-title">Team overview</h2><p class="section-sub">Admin · current month summary</p></div></div>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Status</th></tr></thead>
-          <tbody id="myRows"><tr><td colspan="5" class="empty">Loading attendance...</td></tr></tbody>
+        <table class="tbl">
+          <thead><tr><th>Employee</th><th>Days</th><th>Late</th><th>Half days</th><th>Full days</th><th>Working hours</th></tr></thead>
+          <tbody id="teamRows"><tr><td colspan="6" class="empty">Loading team report…</td></tr></tbody>
         </table>
       </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head"><div><h2>Attendance Rules</h2><div class="sub">Company attendance policy</div></div></div>
-      <div style="padding:8px 0;border-bottom:1px solid #edf1f6"><strong>09:00 AM</strong><div class="sub">Official office start time</div></div>
-      <div style="padding:14px 0;border-bottom:1px solid #edf1f6"><strong>09:15 AM</strong><div class="sub">Grace period ends · Late after this time</div></div>
-      <div style="padding:14px 0;border-bottom:1px solid #edf1f6"><strong>Below 4 hours</strong><div class="sub">Half Day</div></div>
-      <div style="padding:14px 0"><strong>8 hours or more</strong><div class="sub">Full Day</div></div>
-      <div class="sub" style="margin-top:8px">Incomplete clock-out records remain In Progress and are not counted as completed hours in the monthly total.</div>
-    </div>
-  </section>
-
-  <section class="panel" id="teamPanel" hidden style="margin-top:18px">
-    <div class="panel-head"><div><h2>Employee Attendance Overview</h2><div class="sub">Admin · Current month team summary</div></div></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Employee</th><th>Days</th><th>Late</th><th>Half Days</th><th>Full Days</th><th>Working Hours</th></tr></thead>
-        <tbody id="teamRows"><tr><td colspan="6" class="empty">Loading team report...</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-  <div class="footer">ERP Attendance Control · Asia/Dhaka</div>
+    </section>
+  </div>
 </main>
 <script type="module" src="/src/js/attendance.js"></script>
 </body>

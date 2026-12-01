@@ -1,4 +1,4 @@
-﻿import pool from '../config/db.js';
+import pool from '../config/db.js';
 import { notifyUser } from '../services/notification.service.js';
 
 const DHAKA_NOW = "CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')";

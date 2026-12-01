@@ -4,65 +4,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Accounting</title>
+  <title>Sales &amp; Accounting · Nexus ERP</title>
   <link rel="stylesheet" href="/src/css/main.css" />
 </head>
 
-<body class="min-h-screen bg-slate-100">
+<body>
   <div id="topbar"></div>
-  <!-- ml-64 keeps the content to the right of the fixed sidebar -->
-  <main class="ml-64 p-8 min-h-screen bg-slate-100">
-    <div class="p-6 max-w-5xl mx-auto">
-      <h1 class="text-2xl font-bold mb-4 text-slate-800">Accounting / Sales</h1>
+  <main class="app-main">
+    <div class="app-inner">
+      <header class="page-header rise">
+        <div>
+          <p class="eyebrow">Finance</p>
+          <h1 class="page-title">Sales &amp; Accounting</h1>
+          <p class="page-sub">Record sales and move them smoothly from draft to paid.</p>
+        </div>
+        <!-- Workflow stepper -->
+        <ol class="flex items-center gap-1.5 text-[11px] font-bold">
+          <li class="b-slate">Draft</li><li class="text-ink-muted">→</li>
+          <li class="b-indigo">Confirmed</li><li class="text-ink-muted">→</li>
+          <li class="b-violet">Invoiced</li><li class="text-ink-muted">→</li>
+          <li class="b-emerald">Paid</li>
+        </ol>
+      </header>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white p-4 rounded-lg shadow">
-          <div class="text-sm text-slate-500">Total Sales</div>
-          <div id="total" class="text-2xl font-bold">$0</div>
+      <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="stat rise">
+          <div class="stat-icon tone-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div class="stat-label">Total sales</div>
+          <div id="total" class="stat-value">$0</div>
         </div>
-        <div class="bg-white p-4 rounded-lg shadow">
-          <div class="text-sm text-slate-500">Transactions</div>
-          <div id="count" class="text-2xl font-bold">0</div>
+        <div class="stat rise" style="animation-delay:.05s">
+          <div class="stat-icon tone-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div class="stat-label">Transactions</div>
+          <div id="count" class="stat-value">0</div>
         </div>
-        <div class="bg-white p-4 rounded-lg shadow">
-          <div class="text-sm text-slate-500">Average</div>
-          <div id="avg" class="text-2xl font-bold">$0</div>
+        <div class="stat rise" style="animation-delay:.1s">
+          <div class="stat-icon tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div>
+          <div class="stat-label">Average sale</div>
+          <div id="avg" class="stat-value">$0</div>
         </div>
-      </div>
+      </section>
 
-      <div class="bg-white p-4 rounded-lg shadow mb-6">
-        <h2 class="font-semibold mb-3 text-slate-700">Record Sale</h2>
-        <form id="saleForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <select id="customer_id" class="px-3 py-2 border rounded">
-            <option value="">— No customer —</option>
-          </select>
-          <input id="amount" type="number" step="0.01" placeholder="Amount *" required
-            class="px-3 py-2 border rounded" />
-          <input id="description" placeholder="Description" class="px-3 py-2 border rounded" />
-          <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Save</button>
+      <section class="panel rise mt-6">
+        <h2 class="section-title">Record a sale</h2>
+        <p class="section-sub mb-5">New sales start as a draft</p>
+        <form id="saleForm" class="grid grid-cols-1 gap-4 md:grid-cols-[1fr_180px_1.3fr_auto] md:items-end">
+          <div class="field"><label for="customer_id">Customer</label>
+            <select id="customer_id"><option value="">— No customer —</option></select>
+          </div>
+          <div class="field"><label for="amount">Amount *</label>
+            <input id="amount" type="number" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field"><label for="description">Description</label>
+            <input id="description" placeholder="What was sold?" />
+          </div>
+          <button class="btn-primary !py-2.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Save sale
+          </button>
         </form>
-        <p id="err" class="text-red-600 mt-2"></p>
-      </div>
+        <p id="err" class="form-error mt-3"></p>
+      </section>
 
-      <div class="bg-white rounded-lg shadow overflow-hidden">
-        <table class="w-full text-sm">
-          <!-- Inside the <thead> of the table, replace the old headers with these: -->
-          <thead class="bg-slate-200">
-            <tr>
-              <th class="text-left p-2">ID</th>
-              <th class="text-left p-2">Date</th>
-              <th class="text-left p-2">Customer</th>
-              <th class="text-left p-2">Description</th>
-              <th class="text-right p-2">Amount</th>
-              <th class="text-left p-2">Status</th>
-              <th class="text-left p-2">Action</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
+      <section class="panel rise mt-6">
+        <div class="panel-head">
+          <div>
+            <h2 class="section-title">All sales</h2>
+            <p class="section-sub">Use the action button to move a sale to its next step</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th><th>Date</th><th>Customer</th><th>Description</th>
+                <th class="text-right">Amount</th><th>Status</th><th>Next step</th><th>Timeline</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"><tr><td colspan="8" class="empty">Loading sales…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </main>
+  <dialog id="chatterDialog" class="modal-dialog chatter-dialog"><div id="chatterRoot"></div></dialog>
+
   <script type="module" src="/src/js/accounting.js"></script>
 </body>
 

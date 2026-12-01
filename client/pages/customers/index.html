@@ -4,50 +4,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Customers</title>
+  <title>Customers · Nexus ERP</title>
   <link rel="stylesheet" href="/src/css/main.css" />
 </head>
 
-<body class="min-h-screen bg-slate-100">
+<body>
   <div id="topbar"></div>
-  <!-- ml-64 keeps the content to the right of the fixed sidebar -->
-  <main class="ml-64 p-8 min-h-screen bg-slate-100">
-    <div class="p-6 max-w-5xl mx-auto">
-      <h1 class="text-2xl font-bold mb-4 text-slate-800">Customers</h1>
+  <main class="app-main">
+    <div class="app-inner">
+      <header class="page-header rise">
+        <div>
+          <p class="eyebrow">Sales · CRM</p>
+          <h1 class="page-title">Customers</h1>
+          <p class="page-sub">Keep every customer's details tidy and in one place.</p>
+        </div>
+        <span id="customerTotal" class="b-indigo normal-case !px-3 !py-1.5 !text-xs">0 customers</span>
+      </header>
 
-      <div class="bg-white p-4 rounded-lg shadow mb-6">
-        <h2 class="font-semibold mb-3 text-slate-700">Add / Edit Customer</h2>
-        <form id="customerForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input type="hidden" id="id" />
-          <input id="name" placeholder="Name *" required class="px-3 py-2 border rounded" />
-          <input id="email" type="email" placeholder="Email" class="px-3 py-2 border rounded" />
-          <input id="phone" placeholder="Phone" class="px-3 py-2 border rounded" />
-          <input id="address" placeholder="Address" class="px-3 py-2 border rounded" />
-          <div class="md:col-span-2 flex gap-2">
-            <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Save</button>
-            <button type="button" id="resetBtn" class="bg-slate-300 px-4 py-2 rounded hover:bg-slate-400">Reset</button>
+      <section class="grid grid-cols-1 gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <!-- Form -->
+        <div class="panel rise h-fit xl:sticky xl:top-8">
+          <h2 id="formTitle" class="section-title">Add a new customer</h2>
+          <p class="section-sub mb-5">Fields marked * are required</p>
+          <form id="customerForm" class="space-y-4">
+            <input type="hidden" id="id" />
+            <div class="field"><label for="name">Full name *</label><input id="name" placeholder="e.g. Ayesha Rahman" required /></div>
+            <div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="name@company.com" /></div>
+            <div class="field"><label for="phone">Phone</label><input id="phone" placeholder="+880 1XXX-XXXXXX" /></div>
+            <div class="field"><label for="address">Address</label><input id="address" placeholder="Street, city" /></div>
+            <p id="err" class="form-error"></p>
+            <div class="flex gap-2 pt-1">
+              <button class="btn-primary flex-1">Save customer</button>
+              <button type="button" id="resetBtn" class="btn-light">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- List -->
+        <div class="panel rise">
+          <div class="panel-head">
+            <div>
+              <h2 class="section-title">Customer list</h2>
+              <p class="section-sub">Click edit to load a customer into the form</p>
+            </div>
+            <label class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="customerSearch" class="search" placeholder="Search customers…" />
+            </label>
           </div>
-        </form>
-        <p id="err" class="text-red-600 mt-2"></p>
-      </div>
-
-      <div class="bg-white rounded-lg shadow overflow-hidden">
-        <table class="w-full text-sm">
-          <thead class="bg-slate-200">
-            <tr>
-              <th class="text-left p-2">ID</th>
-              <th class="text-left p-2">Name</th>
-              <th class="text-left p-2">Email</th>
-              <th class="text-left p-2">Phone</th>
-              <th class="text-left p-2">Address</th>
-              <th class="text-left p-2">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr><th>Customer</th><th>Phone</th><th>Address</th><th class="text-right">Actions</th></tr>
+              </thead>
+              <tbody id="tbody"><tr><td colspan="4" class="empty">Loading customers…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
+  <dialog id="chatterDialog" class="modal-dialog chatter-dialog"><div id="chatterRoot"></div></dialog>
+
   <script type="module" src="/src/js/customers.js"></script>
 </body>
 

@@ -1,11 +1,12 @@
 import pool from '../config/db.js';
-import { notifyUsersByRole } from '../services/notification.service.js';
+import { notifyUsersByRole, notifyLowStock } from '../services/notification.service.js';
+import { ALERT_CONFIG } from '../config/db.js';
 
 export async function getProducts(req, res) {
   try {
     const [rows] = await pool.query(
       `SELECT id, sku, name, category, unit, cost_price, selling_price,
-              stock_quantity, reorder_level, is_active, created_at
+              stock_quantity, reorder_level, low_stock_alerted, low_stock_alerted_at, is_active, created_at
        FROM products WHERE is_active = 1 ORDER BY name`
     );
     res.json(rows);
@@ -18,7 +19,7 @@ export async function getProducts(req, res) {
 export async function getLowStock(req, res) {
   try {
     const [rows] = await pool.query(
-      `SELECT id, sku, name, category, unit, stock_quantity, reorder_level
+      `SELECT id, sku, name, category, unit, stock_quantity, reorder_level, low_stock_alerted, low_stock_alerted_at
        FROM products
        WHERE is_active = 1 AND stock_quantity <= reorder_level
        ORDER BY stock_quantity ASC`
@@ -36,7 +37,10 @@ export async function createProduct(req, res) {
 
     const costPrice = Number(cost_price ?? 0);
     const sellingPrice = Number(selling_price ?? 0);
-    const reorderLevel = Number(reorder_level ?? 5);
+    // Empty field -> DEFAULT_REORDER_LEVEL from .env
+    const reorderLevel = (reorder_level === undefined || reorder_level === null || String(reorder_level).trim() === '')
+      ? ALERT_CONFIG.defaultReorderLevel
+      : Number(reorder_level);
 
     if (typeof sku !== 'string' || !sku.trim() ||
         typeof name !== 'string' || !name.trim()) {
@@ -99,7 +103,7 @@ export async function addStockMovement(req, res) {
     await connection.beginTransaction();
 
     const [products] = await connection.query(
-      'SELECT id, name, sku, stock_quantity, reorder_level FROM products WHERE id = ? AND is_active = 1 FOR UPDATE',
+      'SELECT id, name, sku, stock_quantity, reorder_level, low_stock_alerted FROM products WHERE id = ? AND is_active = 1 FOR UPDATE',
       [product_id]
     );
 
@@ -120,8 +124,18 @@ export async function addStockMovement(req, res) {
       return res.status(400).json({ error: 'Insufficient stock for this operation' });
     }
 
+    // Low-stock tracking: alert ONCE per breach. The flag is set when stock first drops to/below the
+    // reorder level and cleared when it climbs back above, so repeated OUT movements do not repeat the alert.
+    const reorderLevel = Number(products[0].reorder_level);
+    const isLow = next <= reorderLevel;
+    const alreadyAlerted = Number(products[0].low_stock_alerted) === 1;
+    const sendLowAlert = isLow && !alreadyAlerted;
+    const alertSql = sendLowAlert
+      ? ', low_stock_alerted = 1, low_stock_alerted_at = NOW()'
+      : (!isLow && alreadyAlerted ? ', low_stock_alerted = 0, low_stock_alerted_at = NULL' : '');
+
     await connection.query(
-      'UPDATE products SET stock_quantity = ? WHERE id = ?',
+      `UPDATE products SET stock_quantity = ?${alertSql} WHERE id = ?`,
       [next, product_id]
     );
 
@@ -134,26 +148,30 @@ export async function addStockMovement(req, res) {
 
     await connection.commit();
 
-    const crossedReorderLevel =
-      Number(products[0].stock_quantity) > Number(products[0].reorder_level) &&
-      next <= Number(products[0].reorder_level);
-
+    // After the commit: a failed notification must never undo the stock change
     try {
-      await notifyUsersByRole({
-        roles: ['admin'],
-        excludeUserId: req.user.id,
-        eventType: crossedReorderLevel ? 'inventory.low_stock' : 'inventory.stock_updated',
-        title: crossedReorderLevel ? 'Low Stock Alert' : 'Stock Updated',
-        message: crossedReorderLevel
-          ? `${products[0].name} (${products[0].sku}) has reached its reorder level. Current stock: ${next}.`
-          : `Stock for ${products[0].name} (${products[0].sku}) was updated. Current stock: ${next}.`,
-        link: '/pages/inventory/'
-      });
+      if (sendLowAlert) {
+        await notifyLowStock({ product: products[0], stockAfter: next, excludeUserId: req.user.id });
+      } else {
+        await notifyUsersByRole({
+          roles: ['admin'],
+          excludeUserId: req.user.id,
+          eventType: 'inventory.stock_updated',
+          title: 'Stock Updated',
+          message: `Stock for ${products[0].name} (${products[0].sku}) was updated. Current stock: ${next}.`,
+          link: '/pages/inventory/'
+        });
+      }
     } catch (notificationError) {
       console.error('Stock notification failed:', notificationError);
     }
 
-    res.status(201).json({ message: 'Stock updated successfully', stock_quantity: next });
+    res.status(201).json({
+      message: 'Stock updated successfully',
+      stock_quantity: next,
+      is_low: isLow,
+      low_stock_alert: sendLowAlert // true = this movement triggered a new low-stock alert
+    });
   } catch (error) {
     await connection.rollback();
     console.error('addStockMovement:', error);
