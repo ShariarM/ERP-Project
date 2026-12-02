@@ -1,5 +1,6 @@
 import { firebaseAuth } from '../config/firebase-admin.js';
 import pool from '../config/db.js';
+import { bootstrapAdmin } from '../services/user.service.js';
 
 function bearerToken(req) {
   const header = req.headers.authorization || '';
@@ -35,10 +36,19 @@ export async function verifyToken(req, res, next) {
   try {
     const [rows] = await pool.query(
       'SELECT id, username, role FROM users WHERE firebase_uid = ?', [decoded.uid]);
-    if (rows.length === 0) {
+    let profile = rows[0];
+
+    // The owner (ADMIN_EMAIL) is never locked out: if no admin exists yet, this login becomes the admin,
+    // even if the account had no profile or had signed up under another role.
+    if (!profile || profile.role !== 'admin') {
+      const admin = await bootstrapAdmin({ uid: decoded.uid, email: decoded.email });
+      if (admin) profile = admin;
+    }
+
+    if (!profile) {
       return res.status(403).json({ error: 'Your account has no role yet', code: 'NO_PROFILE' });
     }
-    req.user = rows[0];
+    req.user = profile;
     next();
   } catch (err) {
     console.error('verifyToken (database):', err);

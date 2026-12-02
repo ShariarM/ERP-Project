@@ -37,6 +37,10 @@ export function authMessage(err) {
     case 'auth/weak-password': return 'Password must be at least 6 characters.';
     case 'auth/too-many-requests': return 'Too many attempts. Please wait a few minutes and try again.';
     case 'auth/network-request-failed': return 'Network problem. Check your internet connection.';
+    case 'auth/unauthorized-domain': return 'This website address is not allowed in Firebase yet. Add it under Authentication > Settings > Authorized domains.';
+    case 'auth/user-disabled': return 'This account has been disabled in Firebase.';
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid.-please-pass-a-valid-api-key.': return 'The Firebase API key in .env is wrong. Copy it again from the Firebase console and restart.';
     case 'auth/operation-not-allowed': return 'Email/password sign-in is turned off in the Firebase console.';
     default: return err?.message || 'Something went wrong.';
   }

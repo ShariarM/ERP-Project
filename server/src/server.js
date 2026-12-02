@@ -214,12 +214,30 @@ async function ensureSchema() {
   )`);
 }
 
+// Prints who the admin is (or will be), so a login problem is easy to diagnose.
+async function reportAdminStatus() {
+  const configured = (process.env.ADMIN_EMAIL || '').trim();
+  const mask = (e) => e.replace(/^(.).*(@.*)$/, '$1***$2');
+  if (!configured || configured.toLowerCase() === 'you@example.com') {
+    console.warn('WARNING: ADMIN_EMAIL in .env is empty or still the example value. ' +
+      'Set it to the email you use to sign up, then restart.');
+  }
+  const [rows] = await pool.query(
+    "SELECT username FROM users WHERE role = 'admin' AND firebase_uid IS NOT NULL");
+  if (rows.length) {
+    console.log(`Admin account(s): ${rows.map((r) => r.username).join(', ')}`);
+  } else if (configured) {
+    console.log(`No admin yet. The first login or signup with ${mask(configured)} becomes the admin.`);
+  }
+}
+
 app.listen(PORT, async () => {
   console.log(`Server on http://localhost:${PORT}`);
   try {
     await ensureDatabase();
     await ensureSchema();
     console.log('Database ready');
+    await reportAdminStatus();
     startDigestScheduler();
   } catch (err) {
     console.warn('Database not ready. Is MySQL started and db.sql imported?', err.message);

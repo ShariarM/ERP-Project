@@ -19,7 +19,7 @@
     </header>
 
     <!-- Time card -->
-    <section class="rise mb-6 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-soft sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
+    <section class="no-print rise mb-6 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-soft sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
       <div class="flex items-center gap-5">
         <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-lift">
           <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -58,7 +58,12 @@
 
     <section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
       <div class="panel rise">
-        <div class="panel-head"><div><h2 class="section-title">My attendance history</h2><p class="section-sub">Your latest 30 records</p></div></div>
+        <div class="panel-head"><div><h2 class="section-title">My attendance history</h2><p class="section-sub">Your latest 30 records</p></div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button type="button" id="exportCsvBtn" class="btn-light btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export CSV</button>
+            <button type="button" id="printReportBtn" class="btn-light btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Print report</button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table class="tbl">
             <thead><tr><th>Date</th><th>Clock in</th><th>Clock out</th><th>Hours</th><th>Status</th></tr></thead>
@@ -81,7 +86,11 @@
     </section>
 
     <section class="panel rise mt-6" id="teamPanel" hidden>
-      <div class="panel-head"><div><h2 class="section-title">Team overview</h2><p class="section-sub">Admin · current month summary</p></div></div>
+      <div class="panel-head"><div><h2 class="section-title">Team overview</h2><p class="section-sub">Admin · current month summary</p></div>
+        <div class="no-print flex flex-wrap gap-2">
+          <button type="button" id="exportTeamCsvBtn" class="btn-light btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export team CSV</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="tbl">
           <thead><tr><th>Employee</th><th>Days</th><th>Late</th><th>Half days</th><th>Full days</th><th>Working hours</th></tr></thead>

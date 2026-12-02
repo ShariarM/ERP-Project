@@ -1,6 +1,6 @@
 import { guard, renderTopbar } from './guard.js';
 import { listSales, createSale, salesSummary, listCustomers, updateSaleStatus } from './api.js';
-import { esc, money } from './util.js';
+import { esc, money, exportToCsv, printCurrentReport, reportStamp } from './util.js';
 import { initChatter, openChatter } from './chatter.js';
 
 const user = guard(['admin', 'accounting', 'sales']);
@@ -13,6 +13,7 @@ if (user) {
   const errEl = document.getElementById('err');
   const form = document.getElementById('saleForm');
   const custSelect = document.getElementById('customer_id');
+  let currentSales = [];   // the rows shown in the table (used by Export CSV)
 
   // Helper to generate the correct action button based on state & role
   function getActionButton(sale) {
@@ -47,6 +48,7 @@ if (user) {
   async function refresh() {
     try {
       const [sales, summary] = await Promise.all([listSales(), salesSummary()]);
+      currentSales = sales;
       document.getElementById('total').textContent = money(summary.total_amount);
       document.getElementById('count').textContent = summary.total_count;
       document.getElementById('avg').textContent   = money(summary.avg_amount);
@@ -59,8 +61,8 @@ if (user) {
           <td class="wrap text-ink-soft">${esc(s.description || '—')}</td>
           <td class="num font-bold">${money(s.amount)}</td>
           <td>${getStatusBadge(s.status)}</td>
-          <td>${getActionButton(s)}</td>
-          <td><button data-chat="${s.id}" class="link-edit">💬 Open</button></td>
+          <td class="no-print">${getActionButton(s)}</td>
+          <td class="no-print"><button data-chat="${s.id}" class="link-edit">💬 Open</button></td>
         </tr>`).join('')
         : '<tr><td colspan="8" class="empty">💸 No sales yet. Record your first sale above.</td></tr>';
     } catch (err) { errEl.textContent = err.message; }
@@ -111,6 +113,24 @@ if (user) {
         rows.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
     } catch { /* the form still works without the list */ }
   }
+
+  // ---- Export CSV / Print report ----
+  document.getElementById('exportCsvBtn').addEventListener('click', () => {
+    errEl.textContent = '';
+    const exported = exportToCsv(`sales-report-${reportStamp()}.csv`, currentSales.map((s) => ({
+      'ID': s.id,
+      'Date': s.sale_date || '',
+      'Customer': s.customer_name || '',
+      'Description': s.description || '',
+      'Amount': Number(s.amount),
+      'Status': s.status
+    })));
+    if (!exported) errEl.textContent = 'There are no sales to export yet.';
+  });
+
+  document.getElementById('printReportBtn').addEventListener('click', () => {
+    printCurrentReport({ title: 'Sales & Accounting Report', details: `Prepared by ${user.username}` });
+  });
 
   loadCustomers();
   refresh();
