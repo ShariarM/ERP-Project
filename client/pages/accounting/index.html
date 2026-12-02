@@ -72,13 +72,17 @@
             <h2 class="section-title">All sales</h2>
             <p class="section-sub">Use the action button to move a sale to its next step</p>
           </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button type="button" id="exportCsvBtn" class="btn-light btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export CSV</button>
+            <button type="button" id="printReportBtn" class="btn-light btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Print report</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table class="tbl">
             <thead>
               <tr>
                 <th>#</th><th>Date</th><th>Customer</th><th>Description</th>
-                <th class="text-right">Amount</th><th>Status</th><th>Next step</th><th>Timeline</th>
+                <th class="text-right">Amount</th><th>Status</th><th class="no-print">Next step</th><th class="no-print">Timeline</th>
               </tr>
             </thead>
             <tbody id="tbody"><tr><td colspan="8" class="empty">Loading sales…</td></tr></tbody>

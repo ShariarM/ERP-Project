@@ -5,3 +5,6 @@ dist/
 # Firebase service-account keys (private!)
 serviceAccountKey*.json
 *firebase-adminsdk*.json
+
+# env template is kept out of the repository
+.env.example

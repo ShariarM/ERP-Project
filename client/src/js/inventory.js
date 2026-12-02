@@ -1,6 +1,6 @@
 import { guard, renderTopbar } from './guard.js';
 import { request as apiRequest } from './api.js';
-import { timeAgo } from './util.js';
+import { exportToCsv, printCurrentReport, reportStamp, timeAgo } from './util.js';
 
 const currentUser = guard(['admin', 'accounting', 'sales']);
 if (currentUser) renderTopbar(currentUser);
@@ -33,20 +33,31 @@ function showNotice(message, type = 'success') {
   window.setTimeout(() => el.classList.remove('show'), 4500);
 }
 
-function renderProducts() {
+// Products matching the search box (the rows currently shown, also used by Export CSV)
+function filteredProducts() {
   const query = $('searchInput').value.trim().toLowerCase();
-  const filtered = products.filter(p =>
+  return products.filter(p =>
     `${p.name} ${p.sku} ${p.category || ''}`.toLowerCase().includes(query)
   );
+}
+
+// One place that decides the stock status (used by the table AND the CSV)
+function stockStatus(p) {
+  const qty = Number(p.stock_quantity);
+  const reorder = Number(p.reorder_level);
+  if (qty <= reorder) return { label: 'Low Stock', css: 'pill low' };
+  if (qty <= reorder * 1.5) return { label: 'Running Low', css: 'pill medium' };
+  return { label: 'In Stock', css: 'pill' };
+}
+
+function renderProducts() {
+  const filtered = filteredProducts();
 
   $('productRows').innerHTML = filtered.length ? filtered.map(p => {
     const qty = Number(p.stock_quantity);
     const reorder = Number(p.reorder_level);
-    const status = qty <= reorder
-      ? '<span class="pill low">Low Stock</span>'
-      : qty <= reorder * 1.5
-        ? '<span class="pill medium">Running Low</span>'
-        : '<span class="pill">In Stock</span>';
+    const s = stockStatus(p);
+    const status = `<span class="${s.css}">${s.label}</span>`;
 
     return `<tr>
       <td><div class="product">${escapeHTML(p.name)}</div><div class="muted">${escapeHTML(p.category || 'Uncategorized')}</div></td>
@@ -121,6 +132,29 @@ async function loadDashboard() {
 }
 
 $('searchInput').addEventListener('input', renderProducts);
+
+// ---- Export CSV / Print report ----
+$('exportCsvBtn').addEventListener('click', () => {
+  const rows = filteredProducts().map(p => ({
+    'SKU': p.sku,
+    'Product': p.name,
+    'Category': p.category || '',
+    'Unit': p.unit,
+    'Stock': Number(p.stock_quantity),
+    'Reorder level': Number(p.reorder_level),
+    'Status': stockStatus(p).label,
+    'Cost price': Number(p.cost_price || 0),
+    'Selling price': Number(p.selling_price || 0),
+    'Stock value (cost)': Math.round(Number(p.stock_quantity || 0) * Number(p.cost_price || 0) * 100) / 100
+  }));
+  if (!exportToCsv(`inventory-report-${reportStamp()}.csv`, rows)) {
+    showNotice('There are no products to export yet.', 'error');
+  }
+});
+
+$('printReportBtn').addEventListener('click', () => {
+  printCurrentReport({ title: 'Inventory Report', details: `Prepared by ${currentUser.username}` });
+});
 $('refreshBtn').addEventListener('click', loadDashboard);
 $('productBtn').addEventListener('click', () => $('productDialog').showModal());
 $('movementBtn').addEventListener('click', () => {

@@ -1,7 +1,5 @@
 import pool from '../config/db.js';
-
-// Departments a person may pick on the signup page. "admin" is NOT here on purpose.
-const SIGNUP_ROLES = ['sales', 'marketing', 'accounting'];
+import { SIGNUP_ROLES, createUserProfile, bootstrapAdmin } from '../services/user.service.js';
 
 // A user counts as "online" if logged in AND the browser pinged within this window.
 // The browser pings every 30 s, so 90 s tolerates a missed ping or two.
@@ -24,46 +22,23 @@ export async function syncUser(req, res) {
 
     // Already synced (e.g. double click)? Just return it.
     const [existing] = await pool.query('SELECT id, username, role FROM users WHERE firebase_uid = ?', [uid]);
-    if (existing.length) return res.json(existing[0]);
-
-    // The FIRST person who signs up with ADMIN_EMAIL (from .env) becomes the admin.
-    // Nobody else can ever get "admin" - the signup page cannot ask for it.
-    let role = null;
-    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-    if (adminEmail && email.toLowerCase() === adminEmail) {
-      const [[{ n }]] = await pool.query(
-        "SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND firebase_uid IS NOT NULL");
-      if (Number(n) === 0) role = 'admin';
-    }
-    if (!role) {
-      role = String(req.body?.role ?? '');
-      if (!SIGNUP_ROLES.includes(role)) {
-        return res.status(400).json({ error: 'Choose a valid department' });
-      }
+    if (existing.length) {
+      const admin = await bootstrapAdmin({ uid, email });   // owner who signed up before ADMIN_EMAIL was set
+      return res.json(admin || existing[0]);
     }
 
-    // Username = part before the @ (john@x.com -> john). If taken: john-2, john-3, ...
-    const base = email.split('@')[0].replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 40) || 'user';
-    for (let i = 1; i <= 50; i++) {
-      const username = i === 1 ? base : `${base}-${i}`;
-      try {
-        const [result] = await pool.query(
-          'INSERT INTO users (firebase_uid, username, email, password, role) VALUES (?, ?, ?, NULL, ?)',
-          [uid, username, email.toLowerCase(), role]);
-        await markOnline(result.insertId);
-        return res.status(201).json({ id: result.insertId, username, role });
-      } catch (err) {
-        if (err.code !== 'ER_DUP_ENTRY') throw err;
-        if (String(err.sqlMessage).includes('uq_users_email')) {
-          return res.status(409).json({ error: 'A user with this email already exists in the system' });
-        }
-        // Same Firebase account inserted by a parallel request? Return that row.
-        const [again] = await pool.query('SELECT id, username, role FROM users WHERE firebase_uid = ?', [uid]);
-        if (again.length) return res.json(again[0]);
-        // otherwise the username was taken: try the next one
-      }
+    // The FIRST person with ADMIN_EMAIL becomes the admin. Nobody else can ever get "admin":
+    // the signup page cannot ask for it.
+    const admin = await bootstrapAdmin({ uid, email });
+    if (admin) { await markOnline(admin.id); return res.status(201).json(admin); }
+
+    const role = String(req.body?.role ?? '');
+    if (!SIGNUP_ROLES.includes(role)) {
+      return res.status(400).json({ error: 'Choose a valid department' });
     }
-    res.status(409).json({ error: 'Could not create a unique username' });
+    const created = await createUserProfile({ uid, email, role });
+    if (created.status === 201) await markOnline(created.body.id);
+    return res.status(created.status).json(created.body);
   } catch (err) {
     console.error('syncUser:', err);
     res.status(500).json({ error: 'Server error during user sync' });
